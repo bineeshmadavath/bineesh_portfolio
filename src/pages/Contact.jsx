@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { profile } from '../data/profile';
-import { caseStudies } from '../data/caseStudies';
+import { getCaseStudy } from '../data/caseStudies';
 import { useParallax } from '../hooks/useParallax';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import HeroBackground from '../components/layout/HeroBackground';
@@ -19,8 +19,8 @@ export default function Contact() {
     ...profile.socials.filter((s) => !['GitHub', 'X'].includes(s.label)).map((s) => [s.label, s.handle, s.href]),
   ];
   const here = [
-    { label: "While you're here · 01", title: `${caseStudies[0].title} — AI inference review`, caseStudy: caseStudies[0] },
-    { label: "While you're here · 02", title: `${caseStudies[1].title} — civic engagement platform`, caseStudy: caseStudies[1] },
+    { label: "While you're here · 01", title: `${getCaseStudy('smartops').title} — AI inference review`, caseStudy: getCaseStudy('smartops') },
+    { label: "While you're here · 02", title: `${getCaseStudy('greeneye').title} — civic engagement platform`, caseStudy: getCaseStudy('greeneye') },
     { label: "While you're here · 03", title: 'Creative works — paintings and motion', to: '/creative' },
   ];
   return (

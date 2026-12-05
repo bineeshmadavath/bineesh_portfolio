@@ -3,11 +3,50 @@ import { IMAGES } from '../lib/images';
 // Case studies are section-driven: each `sections` entry has a `type` that maps to a block component.
 // Image slots are `null` until real screenshots exist; the Frame component renders a labelled placeholder.
 export const caseStudies = [
+  // Clarix renders a bespoke page (src/pages/CaseStudy-smartvision.tsx) imported from the
+  // standalone case study by scripts/import-smartvision.mjs; this entry only feeds the home grid and links.
+  {
+    slug: 'clarix',
+    number: '01',
+    title: 'Clarix IDP Review',
+    category: 'Intelligent document processing · v1',
+    categoryShort: 'AI document review',
+    summary: "A review platform for invoices and purchase orders that asks people only about what the AI isn't sure of — with the evidence already on screen.",
+    href: '/work/clarix',
+    prominent: true,
+    thumb: {
+      background: `${import.meta.env.BASE_URL}smartvision/thumb.webp`,
+      device: null,
+      label: 'Clarix review workspace: a scanned purchase order beside its extracted fields',
+    },
+    tags: ['AI / ML UX', 'Enterprise', 'React'],
+    next: 'atelier-ds',
+  },
+  // Atelier DS renders a bespoke page (src/pages/CaseStudy-atelier.tsx) rebuilt from the standalone
+  // case study to the shared look (src/styles/atelier.css); this entry only feeds the home grid and links.
+  {
+    slug: 'atelier-ds',
+    number: '02',
+    title: 'Atelier DS',
+    category: 'Design systems tooling',
+    categoryShort: 'Design systems',
+    summary: 'A browser tool that turns a short business brief into an accessible, documented design system, with specs and tokens for any stack.',
+    href: '/work/atelier-ds',
+    prominent: true,
+    thumb: {
+      background: `${import.meta.env.BASE_URL}atelier/01-home.jpg`,
+      position: 'left center',
+      device: null,
+      label: 'Atelier DS library home: "Build your design system once. Ship it everywhere." beside a colourful geometric mosaic',
+    },
+    tags: ['Design systems', 'Accessibility', 'Vanilla JS'],
+    next: 'greeneye',
+  },
   {
     slug: 'smartops',
     // Confidential client work: cards open a "locked" notice and the route shows it instead of the content.
     locked: true,
-    number: '01',
+    number: '05',
     title: 'Intelligent Document Processing Platform',
     category: 'Intelligent document processing',
     categoryShort: 'Intelligent document processing',
@@ -22,7 +61,7 @@ export const caseStudies = [
     featuredSummary: 'Re-architected the extraction and validation interface for an enterprise IDP platform — cutting human-in-the-loop review time by 25% and design-to-dev handoff by 40%, on a component library built for WCAG 2.1 AA.',
     tags: ['UX transformation', 'Design systems', 'Angular'],
     hero: {
-      eyebrow: 'Case study 01 · Intelligent Document Processing Platform',
+      eyebrow: 'Case study 05 · Intelligent Document Processing Platform',
       title: 'Business meaning, one click from the source — ',
       titleEm: 'without mixing facts and inferences.',
       lede: 'An AI inference layer for the document review screen that surfaces contextual business insights beside the extracted data reviewers already trust — clearly separated, explainable, and switchable off.',
@@ -30,7 +69,7 @@ export const caseStudies = [
       imageLabel: 'Hero screenshot — DR screen, FOIs tab with inline inference open',
       meta: [
         { label: 'Role', value: 'UX / Product Designer', sub: 'Research, UX, UI, front-end support' },
-        { label: 'Tools', value: 'Figma, React', sub: 'SmartVision design system' },
+        { label: 'Tools', value: 'Figma, React', sub: 'Clarix design system' },
         { label: 'Timeline', value: '1 week', sub: 'Discovery to hi-fi handoff' },
         { label: 'Type', value: 'AI / ML integration', sub: 'Enterprise IDP platform' },
       ],
@@ -70,16 +109,16 @@ export const caseStudies = [
       { type: 'numbered', alt: true, eyebrow: '06 — Design principles', title: 'Five rules the interface never breaks.', items: [
           ['Progressive disclosure', 'Summary first; detail on demand, to reduce cognitive load'], ['Contextual placement', 'Inference lives beside its evidence, never in a separate panel'], ['Visual hierarchy', 'Extraction first; inference second, with clear separation'], ['Explainable AI', 'Every inference shows the evidence it was drawn from'], ['Non-intrusive enhancement', 'Nothing about the existing review path changes if inference is off'] ] },
       { type: 'metrics', hidden: true, eyebrow: '07 — What we measure', title: "Success, in the reviewer's numbers and the business's.",
-        text: 'Baseline and post-release figures to be filled from the SmartVision analytics once the feature has been live for a full review cycle.',
+        text: 'Baseline and post-release figures to be filled from the Clarix analytics once the feature has been live for a full review cycle.',
         metrics: [ { value: '[−XX%]', label: 'Manual interpretation time', tone: 'down' }, { value: '[−XX%]', label: 'Downstream validation effort', tone: 'down' }, { value: '[+XX%]', label: 'Inference adoption rate', tone: 'up' }, { value: '[+XX]', label: 'Trust score in AI outputs', tone: 'up' } ],
         also: [ { label: 'Also tracked · business', text: 'Faster document review turnaround · Higher reviewer productivity · Reduced compliance misses' }, { label: 'Also tracked · UX', text: 'Reduced reviewer confusion · Fewer support queries about flagged items · Time-to-first-inference-open' } ] },
     ],
     takeaway: { hidden: true, text: 'The hard part of "AI in the workflow" wasn\'t the AI. It was making sure reviewers could always tell a fact from a ', em: 'guess.', cta: 'Talk to me about AI review workflows' },
-    next: 'greeneye',
+    next: 'clarix',
   },
   {
     slug: 'greeneye',
-    number: '02',
+    number: '03',
     title: 'Green Eye',
     category: 'Civic tech & sustainability',
     categoryShort: 'Civic tech',
@@ -298,7 +337,7 @@ export const caseStudies = [
   // tokens (src/styles/rewake.css); this entry only feeds the home grid and links.
   {
     slug: 'rewake',
-    number: '03',
+    number: '04',
     title: 'Rewake Physio & Rehab',
     category: 'Healthcare booking experience',
     categoryShort: 'Healthcare',

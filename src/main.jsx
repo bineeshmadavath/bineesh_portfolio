@@ -8,6 +8,8 @@ import './styles/components.css';
 import './styles/pages.css';
 import './styles/greeneye.css';
 import './styles/rewake.css';
+import './styles/smartvision.css';
+import './styles/atelier.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

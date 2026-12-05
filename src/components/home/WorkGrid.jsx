@@ -34,7 +34,7 @@ function FeaturedCard({ c }) {
 function DeviceThumb({ thumb, prominent = false }) {
   return (
     <div role="img" aria-label={thumb.label} style={{ position: 'relative', overflow: 'hidden', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--alt)', aspectRatio: prominent ? '4 / 3' : '16 / 10' }}>
-      <img src={thumb.background} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.95 }} />
+      <img src={thumb.background} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: thumb.position || 'center', opacity: 0.95 }} />
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(20,40,30,.12) 0%, rgba(20,40,30,.28) 55%, rgba(20,40,30,.42) 100%)' }} />
       {thumb.device && (
         <div style={{ position: 'absolute', left: '50%', top: '12%', bottom: '-12%', transform: 'translateX(-50%)', width: '46%', borderRadius: '22px', border: '5px solid #fff', overflow: 'hidden', background: '#EEF7F0', boxShadow: '0 24px 48px -18px rgba(0,0,0,.5)' }}>
@@ -76,7 +76,7 @@ export default function WorkGrid() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
           <div className="stack" style={{ '--stack-gap': '14px' }}>
             <div className="eyebrow">01 — Selected work</div>
-            <h2 style={{ fontSize: 'clamp(2.2rem, 3.9vw, 3.5rem)', lineHeight: 1.05 }}>Three problems, three shipped answers.</h2>
+            <h2 style={{ fontSize: 'clamp(2.2rem, 3.9vw, 3.5rem)', lineHeight: 1.05 }}>Five problems, five shipped answers.</h2>
           </div>
           <Label>2020 — 2026</Label>
         </div>

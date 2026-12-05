@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartVision IDP Case Study</title>
+<meta name="description" content="Case study: designing and building the v1 review platform for SmartVision, an intelligent document processing product.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design lead's long-form case study, calm and exact
+   IDEA an annotated proof sheet: real screens marked up with reviewer pins, like a QA pass on a scanned invoice
+   PICTURE the live review workspace, pinned where the design decisions sit
+   COLOUR the portfolio's sage-cream ground and near-black ink; SmartVision indigo as the one project tint; status green/amber/red only for status
+   TYPE Plus Jakarta Sans for display and text; Poppins only where the product itself is shown
+   LAYOUT title across the top, full-width proof below; sections alternate text beside figure; stacks below 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#e8e9dc,#13150f);--paper:light-dark(#f6f6ef,#1c1f17);--paper2:light-dark(#ffffff,#252920);
+--ink:light-dark(#17190f,#eceee2);--muted:light-dark(#4b4f3f,#b4b8a6);--rule:light-dark(#c8cab7,#363a2d);
+--acc:light-dark(#4e4cb0,#a9abff);--acc-soft:light-dark(#e3e3f6,#2a2a4a);
+--ok:light-dark(#00702e,#6fd38c);--low:light-dark(#9b6200,#f4b972);--err:light-dark(#b0000e,#ff8f86);
+--ok-s:light-dark(#e2f3e3,#173222);--low-s:light-dark(#fbedd9,#3a2a12);--err-s:light-dark(#fbe3df,#3d1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--acc);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding-block:clamp(48px,7vw,104px)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,58px);font-weight:800;max-width:18ch}
+h2{font-size:clamp(28px,3.4vw,42px);font-weight:700;max-width:22ch}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1em}
+p+h3{margin-top:28px}
+h3+p{margin-top:6px}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--muted);max-width:60ch}
+.small{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);border-left:2px solid var(--rule);padding-left:12px;max-width:70ch}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px;font-size:15px}
+.top b{font-weight:700}
+.top a{color:var(--ink);text-decoration:none;font-weight:600}
+.top a:hover{color:var(--acc)}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--acc);background:var(--acc-soft);padding:5px 12px;border-radius:99px}
+.hero{padding-top:clamp(24px,5vw,64px)}
+.hero-head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.hero-head h1{margin-top:18px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin:0;font-size:15px}
+.meta dt{color:var(--muted);font-size:14px}
+.meta dd{margin:2px 0 0;font-weight:600}
+.proof{margin:clamp(32px,4vw,56px) 0 0}
+.frame{background:var(--paper2);border-radius:14px;box-shadow:0 1px 0 var(--rule),0 24px 60px -28px rgba(20,24,10,.45);overflow:hidden}
+.bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--rule)}
+.bar span{margin-left:12px;font-size:13px;color:var(--muted)}
+.shot{position:relative}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/30px "Plus Jakarta Sans",sans-serif;text-align:center;box-shadow:0 0 0 4px color-mix(in srgb,var(--paper2) 80%,transparent)}
+.pins{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.pins li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.45}
+.pins b{display:block}
+.pins .pin{position:static;margin:0}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--rule);margin-top:clamp(40px,5vw,72px)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.toc a{flex:none;padding:14px 12px;color:var(--muted);text-decoration:none;font-size:15px;font-weight:600;border-bottom:2px solid transparent}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-color:var(--acc)}
+@media(max-width:899px){nav.toc{position:static}}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,64px);align-items:start;margin-bottom:clamp(32px,4vw,56px)}
+.sec-head .kicker{display:block;font-size:15px;font-weight:700;color:var(--acc);margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.alt{background:var(--paper)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule)}
+.facts div{padding:18px 16px 18px 0;border-bottom:1px solid var(--rule)}
+.facts b{display:block;font-size:clamp(30px,3.4vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.facts span{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{font-size:14px;padding:4px 10px;border:1px solid var(--rule);border-radius:99px;background:var(--paper2)}
+.chips li b{color:var(--acc)}
+.persona{border-top:3px solid var(--ink);padding-top:18px}
+.persona .who{font-size:14px;color:var(--muted);margin:4px 0 14px}
+.persona dl{margin:0;font-size:15px}
+.persona dt{font-weight:700;margin-top:12px}
+.persona dd{margin:2px 0 0;color:var(--muted)}
+.qs{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.qs li{padding-left:44px;position:relative;font-size:17px}
+.qs li::before{counter-increment:q;content:counter(q);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-weight:700;font-size:14px;display:grid;place-items:center}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:80ch}
+.diagram{background:var(--paper2);border:1px solid var(--rule);border-radius:14px;padding:clamp(12px,2vw,24px);overflow-x:auto}
+.diagram svg{width:100%;min-width:760px;height:auto;display:block;color:var(--ink)}
+.diagram text{font:13px "Plus Jakarta Sans",sans-serif;fill:currentColor}
+.diagram .t{font-weight:700;font-size:14px}
+.diagram .m{fill:var(--muted);font-size:12.5px}
+.diagram .a{fill:var(--acc);font-size:12.5px;font-weight:600}
+.diagram .lbl{font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--paper2);stroke-width:5px}
+.diagram .box{fill:var(--paper);stroke:var(--rule);stroke-width:1.5}
+.diagram .hot{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5}
+.diagram .dash{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:5 4}
+.diagram .ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.diagram .okf{fill:var(--ok-s);stroke:var(--ok);stroke-width:1.5}
+.diagram .lowf{fill:var(--low-s);stroke:var(--low);stroke-width:1.5}
+.diagram .errf{fill:var(--err-s);stroke:var(--err);stroke-width:1.5}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:10px 14px 10px 0;border-bottom:1.5px solid var(--ink)}
+td{padding:12px 14px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)}.st.low{color:var(--low)}.st.err{color:var(--err)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,32px);counter-reset:f}
+.panel{background:var(--paper2);border-radius:14px;border:1px solid var(--rule);overflow:hidden;display:flex;flex-direction:column}
+.panel svg{display:block;width:100%;height:auto;background:var(--paper);border-bottom:1px solid var(--rule)}
+.panel div{padding:16px 18px 20px}
+.panel time{font-size:14px;font-weight:700;color:var(--acc)}
+.panel h3{font-size:18px;margin:4px 0 8px}
+.panel p{font-size:15px;color:var(--muted);margin:0}
+.sk-pg{fill:var(--paper2);stroke:var(--rule);stroke-width:1.5}
+.sk-ln{fill:var(--rule)}
+.sk-ink{fill:var(--ink)}
+.sk-acc{fill:var(--acc)}
+.sk-accs{fill:var(--acc-soft);stroke:var(--acc);stroke-width:1.5}
+.sk-ok{fill:var(--ok)}.sk-low{fill:var(--low)}.sk-err{fill:var(--err)}
+.sk-lows{fill:var(--low-s);stroke:var(--low);stroke-width:1.5}
+.sk-str{fill:none;stroke:var(--muted);stroke-width:1.5}
+.sk-t{font:600 11px "Plus Jakarta Sans",sans-serif;fill:var(--ink)}
+.metric{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.metric .trk{position:relative;height:10px;background:color-mix(in srgb,var(--rule) 60%,transparent);border-radius:99px}
+.metric .fill{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:99px}
+.metric .goal{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.metric b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.metric small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.bars .metric{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2.5em}
+.dumb{position:relative;height:130px;margin-top:8px}
+.dumb .axis{position:absolute;left:0;right:0;top:86px;height:2px;background:var(--rule)}
+.dumb .seg{position:absolute;top:84px;height:6px;background:var(--acc);border-radius:3px}
+.dumb .dot{position:absolute;top:78px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--paper2);background:var(--muted)}
+.dumb .dot.new{background:var(--acc)}
+.dumb .v.l{transform:translateX(-100%);text-align:right;padding-right:10px}
+.dumb .v.r{padding-left:10px}
+.dumb .v.rv{right:0;text-align:right}
+.dumb .v{position:absolute;top:0;font-size:13px;color:var(--muted);white-space:nowrap}
+.dumb .v b{display:block;font-size:24px;color:var(--ink);letter-spacing:-.02em}
+.dumb .tick{position:absolute;top:104px;transform:translateX(-50%);font-size:13px;color:var(--muted)}
+.card{background:var(--paper2);border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+.card h3{margin-bottom:6px}
+.screen{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);align-items:start;padding-block:clamp(28px,3.4vw,44px);border-top:1px solid var(--rule)}
+.screen:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+.screen:nth-of-type(even) .zoom{order:2}
+.screen h3{font-size:22px;margin-bottom:10px}
+.screen ul{padding-left:18px;margin:12px 0 0;font-size:15px;color:var(--muted)}
+.screen li{margin-bottom:6px}
+.zoom{all:unset;cursor:zoom-in;display:block;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--rule),0 18px 40px -24px rgba(20,24,10,.5);transition:transform .25s cubic-bezier(.2,0,0,1)}
+.zoom:hover{transform:translateY(-3px)}
+.zoom:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1500px);max-height:94vh}
+dialog::backdrop{background:rgba(10,12,6,.82)}
+dialog img{max-height:86vh;width:auto;border-radius:10px}
+dialog form{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;margin-bottom:10px;font-size:15px}
+dialog button{font:600 15px "Plus Jakarta Sans",sans-serif;background:#fff;color:#111;border:0;border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer}
+.ds{font-family:Poppins,system-ui,sans-serif}
+.ramp{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-radius:10px;overflow:hidden}
+.ramp div{height:84px;padding:8px 6px;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.3}
+.ramp small{opacity:.85;font-size:11px}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.status div{border-radius:10px;padding:14px;font-size:14px;border:1px solid}
+.status b{display:block;font-size:15px}
+.type-row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding:8px 0}
+.type-row span{font-size:13px;color:var(--muted);font-family:"Plus Jakarta Sans",sans-serif;white-space:nowrap}
+.type-row div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.space{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.space div{background:var(--acc);border-radius:2px;width:var(--s);height:var(--s)}
+.space figure{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.elev{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.elev div{height:72px;background:#fff;border-radius:12px;display:grid;place-items:center;font-size:13px;color:#3e404a}
+.specimen{background:#f9fafe;color:#17181f;border-radius:14px;padding:clamp(16px,2.4vw,28px);display:grid;gap:18px;font-size:14px;border:1px solid var(--rule)}
+.specimen .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 14px Poppins,sans-serif;height:36px;padding:0 14px;border-radius:8px;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;cursor:default}
+.btn.p{background:#6463d4;color:#fff}
+.btn.s{background:#fff;color:#4e4cb0;border-color:#bac0ff}
+.btn.d{background:#e6e7ed;color:#70727d}
+.chip{font:500 12px Poppins,sans-serif;padding:3px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;border:1px solid}
+.fld{background:#fff;border:1px solid #e6e7ed;border-radius:10px;overflow:hidden}
+.fld div{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:10px 14px;border-bottom:1px solid #e6e7ed}
+.fld div:last-child{border:0}
+.fld svg{margin-top:2px}
+.fld b{font-weight:500;display:block}
+.fld small{font-size:12px}
+.fld .sel{background:#f5f6ff;box-shadow:inset 3px 0 0 #6463d4}
+.sw{width:40px;height:22px;border-radius:99px;background:#6463d4;position:relative;display:inline-block;vertical-align:middle}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.keys{display:grid;gap:0}
+.keys div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:16px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+kbd{font:600 13px ui-monospace,Consolas,monospace;background:var(--paper2);border:1px solid var(--rule);border-bottom-width:3px;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:15px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
+.checks li::before{content:"✓";font-weight:800;color:var(--ok)}
+.checks.gap li::before{content:"→";color:var(--low)}
+.take{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,40px) clamp(24px,4vw,64px)}
+.take h3{margin-bottom:8px}
+.take p{color:var(--muted);font-size:16px}
+footer{border-top:1px solid var(--rule);padding-block:32px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media(max-width:900px){.pins{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.elev{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.hero-head,.sec-head,.two,.three,.take,.screen,.screen:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.screen:nth-of-type(even) .zoom{order:0}.status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:16px}.pins,.board{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.pin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px;line-height:24px}.pins .pin{width:30px;height:30px;line-height:30px;font-size:14px}.ramp{grid-template-columns:repeat(6,minmax(0,1fr))}.ramp div{height:64px}.metric,.bars .metric{grid-template-columns:minmax(0,1fr) auto}.metric .trk{grid-column:1/-1;grid-row:2}.keys div{grid-template-columns:minmax(0,1fr)}.keys div{gap:4px}table{font-size:14px}.type-row{grid-template-columns:4.5em minmax(0,1fr)}}
+@media(max-width:600px){.dumb{height:190px}.dumb .v.rv{top:140px;right:auto;left:0;text-align:left}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.zoom{transition:none}.zoom:hover{transform:none}}
+</style>
+</head>
+<body id="top">
+
+<header class="wrap top">
+  <a href="#top"><b>Bineesh Madavath</b></a>
+  <!-- Hosted at <portfolio>/smartvision/, so ../ is the portfolio home -->
+  <a href="../">All case studies</a>
+</header>
+
+<section class="wrap hero">
+  <div class="hero-head">
+    <div>
+      <span class="tag">Intelligent document processing · v1</span>
+      <h1>SmartVision: asking people only about what the AI isn't sure of</h1>
+    </div>
+    <div>
+      <p class="lead">A review platform for invoices, purchase orders and delivery notes. Confident extractions go straight through; uncertain fields go to a person, with the evidence already on screen.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Product design lead; designed and built the v1 prototype</dd></div>
+        <div><dt>Scope</dt><dd>Version 1 of the BRD (v0.4), end to end</dd></div>
+        <div><dt>Platform</dt><dd>Desktop web, operations teams</dd></div>
+        <div><dt>Built with</dt><dd>React 19, FastAPI, plain CSS tokens</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <figure class="proof">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><span>Review workspace · PurchaseOrder_PO-40872.jpg</span></div>
+      <div class="shot">
+        <img src="{{img:review2}}" width="1440" height="900" alt="The review workspace. The scanned purchase order is on the left with the buyer name outlined. On the right, the Fields of Interest list marks Buyer name as low confidence, 66.5% against a 95% threshold, with the extracted value 'late Networks' open for editing.">
+        <span class="pin" style="left:23%;top:28%" aria-hidden="true">A</span>
+        <span class="pin" style="left:68.2%;top:38.5%" aria-hidden="true">B</span>
+        <span class="pin" style="left:60.6%;top:3%" aria-hidden="true">C</span>
+        <span class="pin" style="left:97.4%;top:9.3%" aria-hidden="true">D</span>
+      </div>
+    </div>
+    <ol class="pins">
+      <li><span class="pin">A</span><span><b>Evidence beside the answer</b>Selecting a field outlines its source on the scan and scrolls to it.</span></li>
+      <li><span class="pin">B</span><span><b>Confidence, stated plainly</b>"Low confidence 66.5% &lt; 95%". OCR read "late Networks"; the reviewer types "Plate".</span></li>
+      <li><span class="pin">C</span><span><b>The SLA travels with the document</b>A countdown chip turns amber, then red, as the deadline nears.</span></li>
+      <li><span class="pin">D</span><span><b>Approve is guarded</b>It refuses while a mandatory field is missing or invalid, and jumps to that field.</span></li>
+    </ol>
+    <figcaption>The v1 review workspace running on the prototype's sample data. All companies and values are fictional.</figcaption>
+  </figure>
+</section>
+
+<nav class="toc" aria-label="Case study sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a><a href="#research">Research</a><a href="#architecture">Architecture</a><a href="#storyboard">Storyboard</a><a href="#findings">Findings</a><a href="#screens">Screens</a><a href="#design-system">Design system</a><a href="#accessibility">Accessibility</a><a href="#takeaways">Takeaways</a>
+  </div>
+</nav>
+
+<main>
+<!-- OVERVIEW -->
+<section class="band" id="overview">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Overview</span><h2>From a requirements document to a working review product</h2></div>
+      <div>
+        <p class="lead">Document AI can read an invoice in seconds, but it is never equally sure about every field. Teams that can't see where it is unsure either check everything again, and lose the benefit of automation, or trust everything, and send errors into the ERP.</p>
+      </div>
+    </div>
+    <div class="two">
+      <div>
+        <h3>The challenge</h3>
+        <p>SmartVision processes high volumes of supplier documents for shared-service and accounts-payable teams. The business requirements (BRD v0.4) asked for projects, configurable document types, accuracy thresholds, SLAs, batch handling, job assignment, a review workspace and a dashboard, plus engagement features for reviewers.</p>
+        <h3>My approach</h3>
+        <p>Rather than handing over static screens, I designed the experience and built it as a working prototype: a React front end and a FastAPI service holding the real business rules. Document AI is simulated with realistic values and confidence scores, so the whole flow runs offline. That let stakeholders try threshold changes, SLA pressure and review work with believable data, not lorem ipsum.</p>
+        <h3>What shipped in v1</h3>
+        <p>Project management, configuration with versioning, a KPI and SLA dashboard, batch listing with upload, date filters and assignment, hover previews, and a review workspace with inline correction, table editing, document-type change and approve, reject or escalate flows.</p>
+      </div>
+      <div>
+        <div class="facts">
+          <div><b>5</b><span>core screens</span></div>
+          <div><b>6</b><span>document lifecycle stages</span></div>
+          <div><b>3</b><span>pre-trained document types</span></div>
+          <div><b>12</b><span>sample projects</span></div>
+          <div><b>1,032</b><span>simulated documents</span></div>
+          <div><b>0</b><span>UI libraries</span></div>
+        </div>
+        <p class="small" style="margin-top:22px">BRD modules covered in v1</p>
+        <ul class="chips">
+          <li><b>PRJ</b> projects</li><li><b>CFG</b> configuration</li><li><b>CLS</b> classification</li><li><b>THR</b> thresholds</li><li><b>DSH</b> dashboard</li><li><b>SLA</b> service levels</li><li><b>BAT</b> batches</li><li><b>UPL</b> upload</li><li><b>FLT</b> date filter</li><li><b>ASN</b> assignment</li><li><b>PRV</b> preview</li><li><b>REV</b> review</li><li><b>NFR</b> micro-interactions, gamification</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<!-- Add your own interview, observation or workshop evidence to this section if you have it. -->
+<section class="band alt" id="research">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Research</span><h2>Three roles, one shared question: what needs a human right now?</h2></div>
+      <div>
+        <p class="lead">I worked from the BRD's requirement set, walked the accounts-payable document lifecycle end to end, and modelled the domain: document types, fields of interest, confidence thresholds and turnaround SLAs. Three roles emerged, each needing a different view of the same documents.</p>
+      </div>
+    </div>
+    <div class="three">
+      <article class="persona">
+        <h3>The reviewer</h3>
+        <p class="who">Validates extracted data, document by document</p>
+        <dl>
+          <dt>Goal</dt><dd>Clear the queue accurately without re-reading whole documents.</dd>
+          <dt>Friction</dt><dd>Hunting for the one wrong value among a dozen correct ones; switching between scan and form; not knowing why a field was flagged.</dd>
+          <dt>Needs</dt><dd>Go straight to the flagged field, see its source on the scan, fix it from the keyboard and move on.</dd>
+        </dl>
+      </article>
+      <article class="persona">
+        <h3>The supervisor</h3>
+        <p class="who">Owns throughput and SLA for a project</p>
+        <dl>
+          <dt>Goal</dt><dd>Meet turnaround targets and keep the team's load even.</dd>
+          <dt>Friction</dt><dd>Spotting breaches only after they happen; assigning work without seeing who is overloaded.</dd>
+          <dt>Needs</dt><dd>Documents ranked by closest to breach, workload per reviewer, and one-step assignment.</dd>
+        </dl>
+      </article>
+      <article class="persona">
+        <h3>The project admin</h3>
+        <p class="who">Configures document types, fields and thresholds</p>
+        <dl>
+          <dt>Goal</dt><dd>Raise automation without letting errors through.</dd>
+          <dt>Friction</dt><dd>Threshold changes are a guess; their effect shows up weeks later in quality reports.</dd>
+          <dt>Needs</dt><dd>Field-level rules, mandatory flags, and a preview of the impact before publishing.</dd>
+        </dl>
+      </article>
+    </div>
+    <div class="two" style="margin-top:clamp(40px,5vw,64px)">
+      <div>
+        <h3 style="margin-bottom:16px">Questions the design had to answer</h3>
+        <ol class="qs">
+          <li>How does a reviewer know which fields need attention, and why?</li>
+          <li>How can a supervisor act before an SLA is breached, not after?</li>
+          <li>How can an admin see the cost of a threshold before committing to it?</li>
+          <li>How do we reward reviewers without rewarding careless speed?</li>
+        </ol>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px">Principles I took into design</h3>
+        <ul class="checks">
+          <li><span><b>Manage by exception.</b> Every screen leads with what needs action: flagged fields, documents near breach, unassigned work.</span></li>
+          <li><span><b>Show the evidence.</b> A value is never shown without a way to see where it came from.</span></li>
+          <li><span><b>Make confidence legible.</b> Name the score and the threshold, not just a colour.</span></li>
+          <li><span><b>Guard the irreversible.</b> Approve, reject and escalate are deliberate; reject and escalate need a reason.</span></li>
+          <li><span><b>Configuration is a product.</b> Admins get the same care as reviewers, with versioning and simulation.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="band" id="architecture">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Architecture</span><h2>One rules engine, two runtimes, and a clean seam for real AI</h2></div>
+      <div>
+        <p class="lead">All business rules (stages, thresholds, straight-through processing, SLA, KPIs, assignment, points) live in one service. The same rules are mirrored in an in-browser mock, so the prototype runs with or without Python.</p>
+      </div>
+    </div>
+
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 980 410" role="img" aria-label="System architecture: a React single-page app calls a FastAPI service over REST. The service module holds the business rules and uses a simulated document AI, an in-memory store and a processing clock, each with a named production replacement.">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+          <rect class="box" x="10" y="10" width="300" height="390" rx="14"/>
+          <text class="t" x="30" y="40">Browser</text>
+          <text class="m" x="30" y="60">React 19 single-page app, plain CSS</text>
+          <g>
+            <rect class="box" x="30" y="76" width="260" height="32" rx="8" style="fill:var(--paper2)"/><text x="44" y="97">Projects</text>
+            <rect class="box" x="30" y="114" width="260" height="32" rx="8" style="fill:var(--paper2)"/><text x="44" y="135">Dashboard</text>
+            <rect class="box" x="30" y="152" width="260" height="32" rx="8" style="fill:var(--paper2)"/><text x="44" y="173">Documents, upload, assignment</text>
+            <rect class="hot" x="30" y="190" width="260" height="32" rx="8"/><text x="44" y="211">Review workspace</text>
+            <rect class="box" x="30" y="228" width="260" height="32" rx="8" style="fill:var(--paper2)"/><text x="44" y="249">Config, thresholds, SLA</text>
+          </g>
+          <rect class="box" x="30" y="282" width="260" height="38" rx="8" style="fill:var(--paper2)"/><text class="t" x="44" y="306">api.js</text><text class="m" x="98" y="306">one fetch layer</text>
+          <rect class="dash" x="30" y="336" width="260" height="48" rx="8"/><text class="t" x="44" y="356">mock/server.js</text><text class="m" x="44" y="374">offline mode, mirrors service.py</text>
+          <line class="ln" x1="290" y1="301" x2="396" y2="301" marker-end="url(#ar)"/>
+          <text class="lbl" x="343" y="292" text-anchor="middle">REST /api/*</text>
+          <rect class="box" x="400" y="268" width="220" height="66" rx="10"/><text class="t" x="418" y="296">FastAPI · main.py</text><text class="m" x="418" y="316">routes, validation, errors</text>
+          <line class="ln" x1="510" y1="268" x2="510" y2="224" marker-end="url(#ar)"/>
+          <rect class="hot" x="400" y="40" width="220" height="182" rx="10"/>
+          <text class="t" x="418" y="68">service.py</text>
+          <text class="m" x="418" y="92">Stages and routing</text>
+          <text class="m" x="418" y="114">Thresholds and STP decision</text>
+          <text class="m" x="418" y="136">SLA clock and risk</text>
+          <text class="m" x="418" y="158">KPIs, trends, leaderboard</text>
+          <text class="m" x="418" y="180">Assignment and workload</text>
+          <text class="m" x="418" y="202">Review actions and points</text>
+          <rect class="box" x="700" y="30" width="270" height="70" rx="10"/><text class="t" x="718" y="58">simulator.py</text><text class="m" x="718" y="80">values with confidence scores</text>
+          <text class="a" x="718" y="122">Next: Azure Doc Intelligence, Textract</text>
+          <rect class="box" x="700" y="150" width="270" height="70" rx="10"/><text class="t" x="718" y="178">In-memory store</text><text class="m" x="718" y="200">about 1,000 seeded documents</text>
+          <text class="a" x="718" y="242">Next: PostgreSQL and object storage</text>
+          <rect class="box" x="700" y="270" width="270" height="70" rx="10"/><text class="t" x="718" y="298">tick() clock</text><text class="m" x="718" y="320">processing, auto-send, SLA</text>
+          <text class="a" x="718" y="362">Next: Celery workers and Celery Beat</text>
+          <path class="ln" d="M620,80 L696,66" marker-end="url(#ar)"/><text class="lbl" x="658" y="62" text-anchor="middle">extract()</text>
+          <path class="ln" d="M620,150 L696,184" marker-end="url(#ar)"/><text class="lbl" x="676" y="150" text-anchor="middle">read, write</text>
+          <path class="ln" d="M620,206 L696,296" marker-end="url(#ar)"/><text class="lbl" x="650" y="260" text-anchor="end">every request</text>
+        </svg>
+      </div>
+      <figcaption>Figure 1. The prototype's structure. Swapping the three right-hand parts for production services leaves the rules, the API contract and the UI unchanged: a real extractor only has to return each field as value, confidence and suggestions.</figcaption>
+    </figure>
+
+    <div style="margin-top:clamp(40px,5vw,64px)"><figure>
+        <div class="diagram">
+          <svg viewBox="0 0 980 340" role="img" aria-label="Document lifecycle: uploaded documents are classified and extracted while In Progress. Those meeting every threshold are approved automatically and sent. The rest go To Review, where a reviewer approves, rejects with a reason, escalates with a reason, or reruns extraction. Rejected documents can be resent to review.">
+            <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+            <rect class="box" x="10" y="50" width="130" height="46" rx="23"/><text x="75" y="78" text-anchor="middle">Upload</text>
+            <rect class="box" x="230" y="50" width="140" height="46" rx="23" style="stroke:#0284c7"/><text x="300" y="78" text-anchor="middle">In Progress</text>
+            <path class="hot" d="M480,27 L550,73 L480,119 L410,73 Z"/><text x="480" y="70" text-anchor="middle" class="t" style="font-size:12.5px">Meets every</text><text x="480" y="87" text-anchor="middle" class="t" style="font-size:12.5px">threshold?</text>
+            <rect class="okf" x="640" y="50" width="140" height="46" rx="23"/><text x="710" y="78" text-anchor="middle">Approved</text>
+            <rect class="box" x="840" y="50" width="130" height="46" rx="23"/><text x="905" y="78" text-anchor="middle">Send</text>
+            <rect class="lowf" x="410" y="220" width="140" height="46" rx="23"/><text x="480" y="248" text-anchor="middle">To Review</text>
+            <rect class="hot" x="140" y="220" width="140" height="46" rx="23"/><text x="210" y="248" text-anchor="middle">Escalated</text>
+            <rect class="errf" x="690" y="220" width="140" height="46" rx="23"/><text x="760" y="248" text-anchor="middle">Rejected</text>
+            <line class="ln" x1="140" y1="73" x2="226" y2="73" marker-end="url(#ar2)"/><text class="lbl" x="185" y="40" text-anchor="middle">classify, extract</text>
+            <line class="ln" x1="370" y1="73" x2="406" y2="73" marker-end="url(#ar2)"/>
+            <line class="ln" x1="550" y1="73" x2="636" y2="73" marker-end="url(#ar2)"/><text class="lbl" x="594" y="62" text-anchor="middle">yes: STP</text>
+            <line class="ln" x1="780" y1="73" x2="836" y2="73" marker-end="url(#ar2)"/><text class="lbl" x="810" y="40" text-anchor="middle">auto-send</text>
+            <line class="ln" x1="480" y1="119" x2="480" y2="216" marker-end="url(#ar2)"/><text class="lbl" x="490" y="165">no</text>
+            <line class="ln" x1="540" y1="222" x2="680" y2="99" marker-end="url(#ar2)"/><text class="lbl" x="628" y="160">approve</text>
+            <line class="ln" x1="550" y1="250" x2="686" y2="250" marker-end="url(#ar2)"/><text class="lbl" x="618" y="284" text-anchor="middle">reject + reason</text>
+            <line class="ln" x1="410" y1="250" x2="284" y2="250" marker-end="url(#ar2)"/><text class="lbl" x="347" y="284" text-anchor="middle">escalate + reason</text>
+            <line class="ln" x1="430" y1="222" x2="320" y2="99" marker-end="url(#ar2)"/><text class="lbl" x="352" y="160" text-anchor="end">rerun</text>
+            <path class="ln" d="M760,266 C760,326 480,326 480,270" marker-end="url(#ar2)"/><text class="lbl" x="620" y="322" text-anchor="middle">resend</text>
+            <text class="m" x="210" y="292" text-anchor="middle">SME approves or rejects</text>
+          </svg>
+        </div>
+        <figcaption>Figure 2. Every document moves through six stages. Only the uncertain ones ever reach a person.</figcaption>
+      </figure></div>
+    <div class="two" style="margin-top:clamp(32px,4vw,48px);align-items:start">
+      <div>
+        <h3 style="margin-bottom:12px">How a field earns its status</h3>
+        <p class="small">Thresholds are set per project (classification 90%, extraction 85%, mandatory 95% by default) and can be overridden per field.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Condition</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Mandatory field empty, or value fails its format (date, currency, number)</td><td><span class="st err">Error</span></td></tr>
+              <tr><td>Optional field empty, or confidence below the field's threshold</td><td><span class="st low">Low confidence</span></td></tr>
+              <tr><td>Meets threshold and format, or confirmed by a reviewer</td><td><span class="st ok">Valid</span></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      <div>
+        <p class="small" style="margin-top:44px">A document is processed straight through (STP) only when its type confidence clears the classification threshold, every field is valid and every table row meets the extraction threshold. Any error on a mandatory field blocks approval.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORYBOARD -->
+<section class="band alt" id="storyboard">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Storyboard</span><h2>One batch, from inbox to ERP, in six frames</h2></div>
+      <div><p class="lead">I storyboarded the morning of a supervisor and a reviewer before drawing any screen. Each frame became a requirement for a specific moment in the interface.</p><p class="small">Chris and Anita are the prototype's fictional sample users.</p></div>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<!-- FINDINGS -->
+<section class="band" id="findings">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Findings</span><h2>Automation is a dial, and people need to see what turning it costs</h2></div>
+      <div>
+        <p class="lead">Running the rules over a month of sample traffic showed where the friction sits, and shaped the dashboard, the review flow and configuration.</p>
+        <p class="note">Figures come from the prototype's simulated dataset (project Global_AP_Invoices, last 30 days). They test the design; they are not production results.</p>
+      </div>
+    </div>
+
+    <div class="two">
+      <figure class="card">
+        <h3>Only 4 in 10 documents went straight through</h3>
+        <p class="small">Key measures against their targets (black line)</p>
+        <div id="kpis"></div>
+        <figcaption>STP sits well below the 60% target and SLA compliance just under 95%, so most of the work, and most of the risk, is in human review. That made the review workspace the centre of the product.</figcaption>
+      </figure>
+      <figure class="card">
+        <h3>Addresses and references, not totals, drew the most corrections</h3>
+        <p class="small">Corrections by field, last 30 days</p>
+        <div class="bars" id="corr"></div>
+        <figcaption>Multi-line and free-text fields fail most. Address fields get a multi-line editor, fields offer extractor suggestions, and the dashboard links this list straight to Config.</figcaption>
+      </figure>
+    </div>
+
+    <figure class="card" style="margin-top:clamp(20px,3vw,32px)">
+      <div class="two" style="align-items:center">
+        <div>
+          <h3>Lowering one threshold by 5 points lifts STP by 3.5 points</h3>
+          <p class="small">Impact simulation: field extraction threshold lowered from 85% to 80%, re-scored over 466 recent documents</p>
+          <figcaption>Admins previously had to guess. Simulating against recent documents before publishing makes the trade-off visible: more automation, with more risk that errors pass through, which the field-accuracy KPI then tracks.</figcaption>
+        </div>
+        <div class="dumb" role="img" aria-label="STP rate rises from 38.8% at the current thresholds to 42.3% at the proposed thresholds, with about 9 human reviews a day.">
+          <div class="axis"></div>
+          <div class="seg" style="left:44%;width:17.5%"></div>
+          <div class="dot" style="left:44%"></div><div class="dot new" style="left:61.5%"></div>
+          <div class="v l" style="left:44%"><b>38.8%</b>current</div>
+          <div class="v r" style="left:61.5%"><b style="color:var(--acc)">42.3%</b>proposed</div>
+          <div class="v rv"><b>9</b>human reviews a day</div>
+          <div class="tick" style="left:0;transform:none">30% STP</div><div class="tick" style="left:50%">40%</div><div class="tick" style="left:100%;transform:translateX(-100%)">50%</div>
+        </div>
+      </div>
+    </figure>
+
+    <h3 style="margin:clamp(48px,6vw,72px) 0 16px">What I learned, and what I changed</h3>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th style="width:42%">Finding</th><th>Design response</th></tr></thead>
+        <tbody>
+          <tr><td><b>Reviewers lose time finding the flagged field</b>, not fixing it.</td><td>The workspace opens on the first field that needs attention. Confirming one moves focus to the next, so a review is a short loop of Enter presses.</td></tr>
+          <tr><td><b>A colour alone does not explain a flag.</b></td><td>Each flagged field states its score and threshold ("66.5% &lt; 95%") or the rule it broke, next to an icon and label.</td></tr>
+          <tr><td><b>Supervisors react to breaches after the fact.</b></td><td>The dashboard's SLA monitor ranks open documents by time left, with on-track, at-risk and breached counts; every number links to the matching filtered list.</td></tr>
+          <tr><td><b>Confidence has more than one meaning.</b></td><td>Three separate dials (document type, field, mandatory field) plus per-field overrides, instead of one global percentage.</td></tr>
+          <tr><td><b>Speed-only points would reward careless approvals.</b></td><td>Points combine approval, on-time delivery and justified rejections. The approval toast says so: "Points include accuracy, not just speed."</td></tr>
+          <tr><td><b>Configuration changes are risky and hard to undo.</b></td><td>Changes stage in an "unsaved changes" bar, publish as a new version with a note, and keep a history.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENS -->
+<section class="band alt" id="screens">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Screens</span><h2>Five screens, each built around one decision</h2></div>
+      <div><p class="lead">Captured from the working prototype. Select any screen to see it full size.</p></div>
+    </div>
+
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Review workspace"><img src="{{img:review2}}" width="1440" height="900" alt="Review workspace with a scanned purchase order and the fields list, one low-confidence field open for editing."></button>
+      <div><h3>Review workspace</h3><p>Decision: <b>is this value right?</b> Scan and fields sit side by side in a resizable split. Fields are colour, icon and text coded against their thresholds; the selected one is outlined on the scan.</p>
+        <ul><li>Inline editing with Enter to confirm and Esc to cancel</li><li>Line-item tables, rerun, change document type</li><li>Session timeout with draft save, optional auto-save</li></ul></div>
+    </article>
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Project dashboard"><img src="{{img:dashboard}}" width="1440" height="1560" alt="Project dashboard with KPI cards, an SLA monitor gauge, the pipeline by stage, throughput and automation trend charts, top corrected fields and a reviewer leaderboard."></button>
+      <div><h3>Project dashboard</h3><p>Decision: <b>where do I intervene today?</b> Eight KPIs with change against the previous period, then the SLA monitor listing documents closest to breach.</p>
+        <ul><li>Throughput and weekly STP trend against target</li><li>Top corrected fields with a nudge to tune Config</li><li>Leaderboard with points and badges such as SLA Guardian</li><li>Every KPI and bar opens the matching documents</li></ul></div>
+    </article>
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Documents and job assignment"><img src="{{img:documents}}" width="1440" height="900" alt="Document listing grouped by batch with stage tabs, an expanded batch showing documents with SLA chips, and a Job Assignments panel showing each reviewer's workload."></button>
+      <div><h3>Documents by batch, with job assignment</h3><p>Decision: <b>who should take this work?</b> Batches expand to documents, each with its SLA chip. The assignment panel shows every reviewer's load by stage before you assign.</p>
+        <ul><li>Stage tabs with counts: In Progress to Send</li><li>Before, After and Between date filter</li><li>Upload with live classification</li></ul></div>
+    </article>
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Hover preview"><img src="{{img:preview}}" width="1440" height="900" alt="Hovering a document name opens a large preview of the invoice beside the listing."></button>
+      <div><h3>Preview without leaving the list</h3><p>Decision: <b>is this the document I think it is?</b> Hovering a name shows the page, so supervisors can triage and assign without opening each document.</p></div>
+    </article>
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Fields of interest"><img src="{{img:config}}" width="1440" height="900" alt="Configuration of document types and their fields of interest, with label, key, data type, mandatory switch and threshold for each field."></button>
+      <div><h3>Fields of interest</h3><p>Decision: <b>what must we capture, and how sure must we be?</b> Admins activate document types and edit each field's label, data type, mandatory flag and threshold override.</p></div>
+    </article>
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Thresholds and impact simulation"><img src="{{img:thresholds}}" width="1440" height="900" alt="Accuracy threshold sliders beside an impact simulation showing current STP 38.8% and proposed STP 42.3%, with an unsaved changes bar offering Publish v2."></button>
+      <div><h3>Thresholds with impact simulation</h3><p>Decision: <b>is this change worth it?</b> The STP rule is written out in plain words under the sliders. Simulation re-scores recent documents, and publishing creates a new configuration version.</p></div>
+    </article>
+    <article class="screen">
+      <button class="zoom" type="button" data-title="Projects"><img src="{{img:projects}}" width="1440" height="900" alt="All projects grid with cards showing description, document types, document count, status and bookmark."></button>
+      <div><h3>Projects</h3><p>Decision: <b>which workload am I in?</b> Cards show document types, volume and status (Ready, In progress, Install error), with filter, sort, bookmarks and a guided Create Project flow.</p></div>
+    </article>
+  </div>
+</section>
+
+<!-- DESIGN SYSTEM -->
+<section class="band" id="design-system">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Design system</span><h2>A token-first system for dense, status-heavy screens</h2></div>
+      <div><p class="lead">Every colour, size, radius, shadow and duration is a CSS custom property in three layers: raw ramps, semantic roles (surface, text, action, status), then component tokens. No UI library sits underneath, so the tokens are the whole system.</p></div>
+    </div>
+
+    <div class="ds">
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:12px">Colour: one indigo primary, four reserved status hues</h3>
+      <div class="ramp" id="ramp" role="img" aria-label="Primary indigo ramp from 50 to 950"></div>
+      <div class="status">
+        <div style="background:#eefbef;border-color:#baebc1;color:#005923"><b>Success</b>Valid, approved · #008739</div>
+        <div style="background:#fff5ea;border-color:#fdd5a7;color:#673f00"><b>Warning</b>Low confidence, to review · #bd7800</div>
+        <div style="background:#fff4f2;border-color:#ffcfc9;color:#8e0009"><b>Error</b>Invalid, rejected, breached · #dc2626</div>
+        <div style="background:#eff8ff;border-color:#bde2ff;color:#004e78"><b>Info</b>In progress · #0077b4</div>
+      </div>
+      <p class="small" style="margin-top:12px;font-family:'Plus Jakarta Sans',sans-serif">Each lifecycle stage maps to one role: In Progress info, To Review warning, Approved success, Rejected error, Escalated primary, Send secondary. Status colours are never reused for decoration.</p>
+
+      <div class="two" style="margin-top:clamp(36px,4vw,56px)">
+        <div>
+          <h3 style="font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:12px">Type: Poppins on a modular scale</h3>
+          <div id="types"></div>
+        </div>
+        <div>
+          <h3 style="font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:12px">Space, radius, elevation, motion</h3>
+          <p class="small" style="font-family:'Plus Jakarta Sans',sans-serif">A 4px spacing scale</p>
+          <div class="space" id="space"></div>
+          <p class="small" style="margin-top:20px;font-family:'Plus Jakarta Sans',sans-serif">Five elevation steps with an indigo-tinted shadow</p>
+          <div class="elev" id="elev"></div>
+          <p class="small" style="margin-top:20px;font-family:'Plus Jakarta Sans',sans-serif">Radius 2 to 24px (controls 8, cards 12, modals 16). Motion 120, 200 and 320ms on cubic-bezier(.2, 0, 0, 1); controls 36px tall, touch targets 44px.</p>
+        </div>
+      </div>
+
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;margin:clamp(36px,4vw,56px) 0 12px">Components, rendered with the product's own tokens</h3>
+      <div class="specimen">
+        <div class="row">
+          <span class="btn p">Approve</span><span class="btn s">Rerun</span><span class="btn d">Save</span>
+          <span class="sw" role="img" aria-label="Switch, on"></span><span>Mandatory</span>
+        </div>
+        <div class="row">
+          <span class="chip" style="background:#eefbef;border-color:#baebc1;color:#005923">● 19h 13m left</span>
+          <span class="chip" style="background:#fff5ea;border-color:#fdd5a7;color:#673f00">● 4h 8m left</span>
+          <span class="chip" style="background:#fff4f2;border-color:#ffcfc9;color:#8e0009">● 11h 17m over</span>
+          <span class="chip" style="background:#f5f6ff;border-color:#d5d9ff;color:#4e4cb0">Invoice · 94% match</span>
+        </div>
+        <div class="fld">
+          <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#008739" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span><span style="color:#52535e">Invoice number <span style="color:#dc2626">*</span></span><b>INV235766</b></span></div>
+          <div class="sel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bd7800" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span><b>Subtotal</b><small style="color:#805000">Low confidence 76.3% &lt; 85%</small></span></div>
+          <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><span><b>Invoice date <span style="color:#dc2626">*</span></b><small style="color:#b0000e">Invalid format</small></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESSIBILITY -->
+<section class="band alt" id="accessibility">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Accessibility</span><h2>Status is never colour alone, and review works from the keyboard</h2></div>
+      <div><p class="lead">Reviewers spend whole shifts in this tool, so accessibility was treated as ergonomics: legible status, a full keyboard path, and motion that can be turned off. The target was WCAG 2.2 AA.</p></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3 style="margin-bottom:8px">Measured contrast of key token pairs</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Pair</th><th class="n">Ratio</th><th>Needs</th></tr></thead>
+            <tbody id="contrast"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px">Keyboard path through a review</h3>
+        <div class="keys">
+          <div><span><kbd>Tab</kbd></span><span>Move through fields, tables and actions</span></div>
+          <div><span><kbd>Alt</kbd> + <kbd>↓</kbd> / <kbd>↑</kbd></span><span>Next or previous field, from anywhere</span></div>
+          <div><span><kbd>Enter</kbd></span><span>Confirm a value; focus jumps to the next flagged field</span></div>
+          <div><span><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></span><span>Confirm a multi-line value such as an address</span></div>
+          <div><span><kbd>Esc</kbd></span><span>Cancel the edit and close the popover</span></div>
+          <div><span><kbd>←</kbd> <kbd>→</kbd> on the divider</span><span>Resize the fields pane</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:clamp(40px,5vw,64px)">
+      <div>
+        <h3 style="margin-bottom:14px">Built in</h3>
+        <ul class="checks">
+          <li><span>Field status uses icon, label and the score against its threshold, as well as colour.</span></li>
+          <li><span>A 2px focus ring with 2px offset on every control, from one focus token.</span></li>
+          <li><span>Toasts announce in an <code>aria-live</code> region; modals are <code>role="dialog"</code> with <code>aria-modal</code>.</span></li>
+          <li><span>Tabs expose <code>aria-selected</code>, switches <code>aria-checked</code>, the pane divider is a <code>separator</code> with its current value.</span></li>
+          <li><span>Every icon-only button has a label; batch checkboxes show a mixed state; charts carry text equivalents.</span></li>
+          <li><span>Motion respects <code>prefers-reduced-motion</code>, and an in-app Animations switch turns it off for anyone.</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-bottom:14px">Gaps I would close next</h3>
+        <ul class="checks gap">
+          <li><span>The document hover preview opens on mouse only; it should open on keyboard focus too.</span></li>
+          <li><span>Project cards are clickable containers; real links would give better semantics and open-in-new-tab.</span></li>
+          <li><span>The profile menu closes when the pointer leaves; it should close on Esc and outside click instead.</span></li>
+          <li><span>Approval errors appear in a toast; an inline summary at the top of the fields list would last longer.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAKEAWAYS -->
+<section class="band" id="takeaways">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="kicker">Takeaways</span><h2>What I would carry into the next AI-assisted workflow</h2></div>
+      <div><p class="lead">The most useful thing a human-in-the-loop interface can do is make the loop small: send people only the uncertain parts, with the evidence attached.</p></div>
+    </div>
+    <div class="take">
+      <div><h3>Design the confidence, not just the screen</h3><p>The hardest decisions were about thresholds, statuses and rules. Writing them as code forced every edge case into the open: an empty optional field, a confirmed value with the wrong format, an escalated document near breach.</p></div>
+      <div><h3>A working prototype changes the conversation</h3><p>Stakeholders argued less about layouts and more about behaviour, because they could move a slider and watch STP change. Building it myself also kept design intent intact through to the front end.</p></div>
+      <div><h3>Engagement needs guardrails</h3><p>Gamification can backfire in quality work. Tying points to accuracy and SLA, and saying so in the interface, keeps the incentive pointed at the right outcome.</p></div>
+      <div><h3>Leave a clean seam for the real thing</h3><p>Because the extractor returns value, confidence and suggestions, the simulated AI can be replaced by Azure Document Intelligence or Textract without touching the review experience.</p></div>
+    </div>
+    <div class="card" style="margin-top:clamp(40px,5vw,64px)">
+      <h3>Next, in version 2</h3>
+      <ul class="chips"><li>Search and Compare</li><li>Notification centre</li><li>Master configuration</li><li>New Doc and Split Doc</li><li>Real Document AI</li><li>PostgreSQL and Celery</li><li>SSO with role checks</li><li>Value insights: spend, top vendors, duplicates</li></ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Bineesh Madavath. SmartVision IDP case study.</span>
+    <span>All company names, people and values shown are fictional sample data. <a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<dialog id="lb" aria-label="Screen, full size">
+  <form method="dialog"><span id="lbt"></span><button type="submit" autofocus>Close</button></form>
+  <img id="lbi" alt="">
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s)
+
+// Storyboard frames: hand-drawn sketches, one per moment
+const frames = [
+  { t: '08:55', h: 'A batch lands', p: 'Forty-two invoices arrive from a client mailbox as one batch. Each is classified and extracted within seconds.',
+    s: `<rect class="sk-pg" x="46" y="34" width="62" height="80" rx="4" transform="rotate(-8 77 74)"/><rect class="sk-pg" x="58" y="30" width="62" height="80" rx="4" transform="rotate(4 89 70)"/><rect class="sk-pg" x="70" y="28" width="62" height="80" rx="4"/><rect class="sk-ln" x="80" y="40" width="34" height="5" rx="2"/><rect class="sk-ln" x="80" y="52" width="42" height="3" rx="1.5"/><rect class="sk-ln" x="80" y="60" width="30" height="3" rx="1.5"/><rect class="sk-ln" x="80" y="80" width="42" height="14" rx="2"/><path class="sk-str" d="M140 70 H178" marker-end="url(#skar)"/><rect class="sk-accs" x="180" y="50" width="40" height="40" rx="8"/><text class="sk-t" x="200" y="75" text-anchor="middle">42</text>` },
+  { t: '08:56', h: 'The confident ones go straight through', p: 'Documents that clear every threshold are approved and sent automatically. The rest are routed to review, each with the reason.',
+    s: `<rect class="sk-pg" x="18" y="48" width="44" height="56" rx="4"/><rect class="sk-ln" x="26" y="58" width="28" height="4" rx="2"/><rect class="sk-ln" x="26" y="68" width="22" height="3" rx="1.5"/><path class="sk-str" d="M66 70 C110 70 110 34 150 34" marker-end="url(#skar)"/><path class="sk-str" d="M66 80 C110 80 110 108 150 108" marker-end="url(#skar)"/><circle class="sk-ok" cx="172" cy="34" r="16"/><path d="M164 34 l6 6 10-12" fill="none" stroke="#fff" stroke-width="3"/><text class="sk-t" x="194" y="38">STP</text><circle class="sk-low" cx="172" cy="108" r="16"/><path d="M172 99 v10 M172 114 v1" stroke="#fff" stroke-width="3"/><text class="sk-t" x="194" y="112">Review</text>` },
+  { t: '09:10', h: 'Chris sees what is closest to breach', p: 'The SLA monitor ranks open documents by time left. Two are at risk, so Chris assigns them to Anita, who has the lightest load.',
+    s: `<path d="M30 98 A42 42 0 0 1 114 98" fill="none" stroke="var(--rule)" stroke-width="10"/><path d="M30 98 A42 42 0 0 1 104 70" fill="none" stroke="var(--low)" stroke-width="10"/><text class="sk-t" x="72" y="96" text-anchor="middle">94%</text><rect class="sk-ln" x="134" y="34" width="50" height="5" rx="2"/><rect class="sk-err" x="192" y="31" width="30" height="11" rx="5.5"/><rect class="sk-ln" x="134" y="56" width="50" height="5" rx="2"/><rect class="sk-low" x="192" y="53" width="30" height="11" rx="5.5"/><rect class="sk-ln" x="134" y="78" width="50" height="5" rx="2"/><rect class="sk-low" x="192" y="75" width="30" height="11" rx="5.5"/><rect class="sk-ln" x="134" y="100" width="50" height="5" rx="2"/><rect class="sk-ok" x="192" y="97" width="30" height="11" rx="5.5"/>` },
+  { t: '09:14', h: 'Anita lands on the one field that needs her', p: 'The workspace opens on the first flagged field. Buyer name is 66.5% against 95%, and its source is outlined on the scan.',
+    s: `<rect class="sk-pg" x="14" y="14" width="110" height="112" rx="4"/><rect class="sk-accs" x="24" y="26" width="58" height="12" rx="2"/><rect class="sk-ln" x="24" y="46" width="40" height="3" rx="1.5"/><rect class="sk-ln" x="24" y="54" width="34" height="3" rx="1.5"/><rect class="sk-ln" x="80" y="46" width="34" height="3" rx="1.5"/><rect class="sk-ln" x="80" y="54" width="34" height="3" rx="1.5"/><rect class="sk-ln" x="24" y="76" width="90" height="34" rx="2"/><rect class="sk-pg" x="134" y="14" width="92" height="112" rx="4"/><circle class="sk-ok" cx="146" cy="30" r="4"/><rect class="sk-ln" x="156" y="28" width="56" height="4" rx="2"/><rect class="sk-lows" x="134" y="44" width="92" height="30"/><circle class="sk-low" cx="146" cy="54" r="4"/><rect class="sk-ink" x="156" y="52" width="46" height="4" rx="2"/><rect class="sk-low" x="156" y="62" width="58" height="3" rx="1.5"/><circle class="sk-ok" cx="146" cy="88" r="4"/><rect class="sk-ln" x="156" y="86" width="50" height="4" rx="2"/><circle class="sk-ok" cx="146" cy="108" r="4"/><rect class="sk-ln" x="156" y="106" width="42" height="4" rx="2"/>` },
+  { t: '09:15', h: 'She fixes it without leaving the keyboard', p: 'OCR read "late Networks". Anita types the missing P, presses Enter, and focus moves to the next flagged field.',
+    s: `<rect class="sk-pg" x="22" y="36" width="160" height="34" rx="6" style="stroke:var(--acc)"/><text class="sk-t" x="34" y="58" style="font-size:14px"><tspan style="fill:var(--acc)">P</tspan>late Networks</text><rect class="sk-acc" x="138" y="44" width="2" height="18"/><rect class="sk-pg" x="150" y="88" width="68" height="32" rx="6" style="stroke-width:1.5;stroke:var(--muted)"/><rect class="sk-ln" x="150" y="114" width="68" height="6" rx="3"/><text class="sk-t" x="184" y="108" text-anchor="middle">Enter ↵</text><path class="sk-str" d="M190 70 v14" marker-end="url(#skar)"/>` },
+  { t: '09:16', h: 'Approved within SLA, and on to the next', p: 'Approval checks mandatory fields, awards 15 points for an on-time review, opens the next document and queues this one for the ERP.',
+    s: `<rect class="sk-acc" x="20" y="52" width="86" height="34" rx="8"/><text x="63" y="74" text-anchor="middle" style="font:700 13px 'Plus Jakarta Sans',sans-serif;fill:var(--paper2)">Approve</text><rect class="sk-accs" x="40" y="98" width="58" height="22" rx="11"/><text class="sk-t" x="69" y="113" text-anchor="middle">+15 pts</text><path class="sk-str" d="M112 69 H150" marker-end="url(#skar)"/><rect class="sk-pg" x="156" y="40" width="64" height="58" rx="6"/><rect class="sk-ln" x="164" y="50" width="48" height="6" rx="2"/><rect class="sk-ln" x="164" y="62" width="48" height="6" rx="2"/><rect class="sk-ln" x="164" y="74" width="48" height="6" rx="2"/><text class="sk-t" x="188" y="116" text-anchor="middle">ERP</text>` }
+]
+const defs = '<defs><marker id="skar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>'
+$('#board').innerHTML = frames.map(f => `<article class="panel"><svg viewBox="0 0 240 140" role="img" aria-label="${f.h}">${defs}${f.s}</svg><div><time>${f.t}</time><h3>${f.h}</h3><p>${f.p}</p></div></article>`).join('')
+
+// Findings: KPI meters against target
+const kpis = [
+  ['STP rate', 39.7, 60, '%', 'target 60%'],
+  ['Field accuracy', 96.4, null, '%', 'share of fields not corrected'],
+  ['SLA compliance', 94.4, 95, '%', 'target 95%'],
+  ['Avg turnaround', 8.0, 24, ' h', 'SLA 24 h; bar scaled to SLA', 24]
+]
+$('#kpis').innerHTML = kpis.map(([l, v, g, u, n, max = 100]) => `<div class="metric"><span>${l}<small>${n}</small></span><div class="trk"><div class="fill" style="width:${v / max * 100}%"></div>${g ? `<div class="goal" style="left:${g / max * 100}%"></div>` : ''}</div><b>${v.toFixed(1)}${u}</b></div>`).join('')
+
+const corr = [['Bill to', 11], ['Currency', 10], ['PO number', 9], ['Payment terms', 8], ['Vendor name', 7], ['Vendor address', 6]]
+$('#corr').innerHTML = corr.map(([l, v]) => `<div class="metric"><span>${l}</span><div class="trk"><div class="fill" style="width:${v / 11 * 100}%"></div></div><b>${v}</b></div>`).join('')
+
+// Design system specimens
+const ramp = [['50', '#f5f6ff'], ['100', '#e9ebff'], ['200', '#d5d9ff'], ['300', '#bac0ff'], ['400', '#9398ff'], ['500', '#7779ec'], ['600', '#6463d4'], ['700', '#4e4cb0'], ['800', '#3e3b8f'], ['900', '#302e71'], ['950', '#1e1d4e']]
+$('#ramp').innerHTML = ramp.map(([k, c], i) => `<div style="background:${c};color:${i < 5 ? '#1e1d4e' : '#fff'}"><b>${k}</b><small>${c}</small></div>`).join('')
+
+const types = [['5xl', 53, 600, 'Dashboard'], ['4xl', 43, 600, 'Dashboard'], ['3xl', 34, 600, 'Project configuration'], ['2xl', 27, 600, 'Document listing'], ['xl', 22, 600, 'Field of Interest'], ['lg', 18, 500, 'Invoice INV235766'], ['md', 14, 400, 'Low confidence 76.3% < 85%'], ['xs', 11, 500, 'BATCH CREATED ON']]
+$('#types').innerHTML = types.map(([k, s, w, t]) => `<div class="type-row"><span>${k} · ${s}px</span><div style="font-size:${s}px;font-weight:${w}">${t.replace(/</g, '&lt;')}</div></div>`).join('')
+
+$('#space').innerHTML = [4, 8, 12, 16, 24, 32, 48, 64].map(s => `<figure><div style="--s:${s}px"></div>${s}</figure>`).join('')
+const sh = ['0 1px 2px 0 rgba(30,29,78,.048),0 1px 3px 0 rgba(30,29,78,.08)', '0 2px 4px -1px rgba(30,29,78,.048),0 4px 8px -2px rgba(30,29,78,.08)', '0 4px 6px -2px rgba(30,29,78,.04),0 10px 20px -4px rgba(30,29,78,.096)', '0 8px 12px -4px rgba(30,29,78,.048),0 16px 32px -8px rgba(30,29,78,.112)', '0 12px 24px -6px rgba(30,29,78,.064),0 24px 48px -12px rgba(30,29,78,.16)']
+$('#elev').innerHTML = sh.map((s, i) => `<div style="box-shadow:${s}">Level ${i + 1}</div>`).join('')
+
+// Contrast, measured with the WCAG 2.x formula
+const pairs = [
+  ['Body text on canvas', '#17181f', '#f9fafe', 4.5], ['Muted text on surface', '#52535e', '#ffffff', 4.5], ['Subtle text on surface', '#70727d', '#ffffff', 4.5],
+  ['Button label on primary', '#ffffff', '#6463d4', 4.5], ['Link on surface', '#4e4cb0', '#ffffff', 4.5], ['Warning chip text', '#673f00', '#fff5ea', 4.5],
+  ['Error chip text', '#8e0009', '#fff4f2', 4.5], ['Success chip text', '#005923', '#eefbef', 4.5], ['Focus ring on surface', '#6463d4', '#ffffff', 3], ['Warning icon on surface', '#bd7800', '#ffffff', 3]
+]
+const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0)
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) }
+$('#contrast').innerHTML = pairs.map(([n, f, b, need]) => { const r = ratio(f, b); return `<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${b};border:1px solid var(--rule);vertical-align:-2px;margin-right:2px"></span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${f};vertical-align:-2px;margin-right:8px"></span>${n}</td><td class="n">${r.toFixed(2)}:1</td><td><span class="st ${r >= need ? 'ok' : 'err'}">${need === 3 ? 'AA non-text 3:1' : 'AA 4.5:1'}</span></td></tr>` }).join('')
+
+// Lightbox for screens
+const lb = $('#lb'), lbi = $('#lbi')
+document.querySelectorAll('.zoom').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img'); lbi.src = img.src; lbi.alt = img.alt; $('#lbt').textContent = b.dataset.title
+  if (lb.showModal) lb.showModal()
+}))
+lb.addEventListener('click', e => { if (e.target === lb) lb.close() })
+document.querySelectorAll('.zoom').forEach(b => b.setAttribute('aria-label', 'Enlarge: ' + b.dataset.title))
+
+// Highlight the current section in the contents bar
+const links = [...document.querySelectorAll('nav.toc a')]
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id))
+}), { rootMargin: '-40% 0px -55% 0px' })
+document.querySelectorAll('main section[id]').forEach(s => io.observe(s))
+}
+</script>
+</body>
+</html>

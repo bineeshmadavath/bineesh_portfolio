@@ -5,6 +5,8 @@ import Home from './pages/Home';
 import CaseStudy from './pages/CaseStudy';
 import GreenEyeCaseStudy from './pages/CaseStudy-greenEye';
 import RewakeCaseStudy from './pages/CaseStudy-rewake';
+import SmartVisionCaseStudy from './pages/CaseStudy-smartvision';
+import AtelierCaseStudy from './pages/CaseStudy-atelier';
 import Creative from './pages/Creative';
 import Contact from './pages/Contact';
 import Resume from './pages/Resume';
@@ -21,6 +23,9 @@ export default function App() {
             <Route path="work/green-eye" element={<GreenEyeCaseStudy />} />
             <Route path="work/rewake" element={<RewakeCaseStudy />} />
             <Route path="work/rewake-physio" element={<RewakeCaseStudy />} />
+            <Route path="work/atelier-ds" element={<AtelierCaseStudy />} />
+            <Route path="work/clarix" element={<SmartVisionCaseStudy />} />
+            <Route path="work/smartvision" element={<SmartVisionCaseStudy />} />
             <Route path="work/:slug" element={<CaseStudy />} />
             <Route path="creative" element={<Creative />} />
             <Route path="contact" element={<Contact />} />
